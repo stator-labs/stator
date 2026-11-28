@@ -211,7 +211,7 @@ resource "aws_organizations_policy" "ec2_baseline" {
 
 resource "aws_organizations_policy" "required_tags" {
   name        = "stator-required-tags"
-  description = "project, lab, stack and ephemeral on every EC2 resource and S3 bucket. Stacks set tag_policy_compliance = error."
+  description = "project, lab, stack and ephemeral on every EC2 resource and S3 bucket."
   type        = "TAG_POLICY"
   content     = jsonencode(local.tag_policy)
   depends_on  = [aws_organizations_organization.this]

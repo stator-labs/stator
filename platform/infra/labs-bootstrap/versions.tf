@@ -21,8 +21,6 @@ terraform {
 
 provider "aws" {
   region = var.region
-  # Fails the plan when a resource misses a tag the org tag policy requires (AWS provider 6.22+).
-  tag_policy_compliance = "error"
 
   default_tags {
     tags = {

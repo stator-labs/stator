@@ -45,9 +45,14 @@ data "aws_iam_policy_document" "plans_write" {
     actions   = ["s3:PutObject"]
     resources = ["${var.state_bucket_arn}/plans/*"]
   }
+}
+
+# Both plan roles: tag_policy_compliance reads the org tag policy on every plan, PR plans included.
+data "aws_iam_policy_document" "plan_checks" {
+  # checkov:skip=CKV_AWS_356:Neither action has resource-level permissions; both only read.
   statement {
     # Free policy checks on IAM documents in the plan, and the org tag policy for
-    # tag_policy_compliance. Neither has resource-level permissions.
+    # tag_policy_compliance.
     sid       = "PlanChecks"
     actions   = ["access-analyzer:ValidatePolicy", "tag:ListRequiredTags"]
     resources = ["*"]
@@ -78,6 +83,13 @@ resource "aws_iam_role_policy" "plans_write" {
   name   = "plans-write"
   role   = aws_iam_role.this["plan-main"].id
   policy = data.aws_iam_policy_document.plans_write.json
+}
+
+resource "aws_iam_role_policy" "plan_checks" {
+  for_each = toset(["plan-pr", "plan-main"])
+  name     = "plan-checks"
+  role     = aws_iam_role.this[each.key].id
+  policy   = data.aws_iam_policy_document.plan_checks.json
 }
 
 # ---------------------------------------------------------------- apply
