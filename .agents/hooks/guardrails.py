@@ -9,6 +9,8 @@ Run `python3 .agents/hooks/guardrails.py --self-test` to verify every rule.
 """
 import json
 import re
+import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,6 +44,42 @@ ASK_CMD = [
 ]
 
 
+PUSH_MAIN_REASON = "Never push to main: push a branch and open a PR (AGENTS.md)."
+GIT_PUSH = re.compile(r"\bgit\s+push\b([^;&|]*)")
+CD = re.compile(r"(?:^|[;&|]\s*)cd\s+(\S+)")
+
+
+def current_branch(path: str) -> str:
+    try:
+        out = subprocess.run(["git", "-C", path, "symbolic-ref", "--short", "-q", "HEAD"],
+                             capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out.stdout.strip()
+
+
+def pushes_to_main(cmd: str, cwd: str, branch_of=current_branch) -> bool:
+    """True if a git push in cmd targets main: an explicit refspec (main, HEAD:main,
+    refs/heads/main), or a push with no refspec while the checkout is on main.
+    The ruleset blocks direct pushes too; this stops the agent before it tries."""
+    for m in GIT_PUSH.finditer(cmd):
+        try:
+            words = [w for w in shlex.split(m.group(1)) if not w.startswith("-")]
+        except ValueError:
+            words = m.group(1).split()
+        refspecs = words[1:]  # words[0] is the remote
+        if any(r.split(":")[-1].lstrip("+") in ("main", "refs/heads/main") for r in refspecs):
+            return True
+        if not refspecs:
+            path = cwd
+            for c in CD.finditer(cmd[:m.start()]):
+                target = c.group(1).strip("'\"")
+                path = target if target.startswith("/") else str(Path(path) / target)
+            if branch_of(path) == "main":
+                return True
+    return False
+
+
 def evaluate(event: dict) -> dict:
     call = event.get("toolCall") or {}
     name = call.get("name", "")
@@ -56,6 +94,9 @@ def evaluate(event: dict) -> dict:
 
     if name == "run_command":
         cmd = str(args.get("CommandLine") or args.get("command") or "")
+        cwd = str(args.get("Cwd") or args.get("cwd") or event.get("cwd") or ".")
+        if pushes_to_main(cmd, cwd):
+            return {"decision": "deny", "reason": PUSH_MAIN_REASON}
         for rx, reason in DENY_CMD:
             if rx.search(cmd):
                 return {"decision": "deny", "reason": reason}
@@ -72,7 +113,8 @@ def evaluate_claude(event: dict) -> dict:
     name = event.get("tool_name", "")
     inp = event.get("tool_input") or {}
     if name == "Bash":
-        return evaluate({"toolCall": {"name": "run_command", "args": {"command": inp.get("command", "")}}})
+        return evaluate({"toolCall": {"name": "run_command", "args": {
+            "command": inp.get("command", ""), "cwd": event.get("cwd", ".")}}})
     if name == "Read":
         return evaluate({"toolCall": {"name": "read_file", "args": {"path": inp.get("file_path", "")}}})
     return {"decision": "allow"}
@@ -96,7 +138,8 @@ def self_test() -> int:
         ({"toolCall": {"name": "read_file", "args": {"Path": "/repo/README.md"}}}, "allow"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh pr merge 12"}}}, "deny"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh api repos/x/y/pulls/1/reviews -X POST"}}}, "deny"),
-        ({"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force origin main"}}}, "ask"),
+        ({"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force origin main"}}}, "deny"),
+        ({"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force origin lab00/x"}}}, "ask"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "tofu apply"}}}, "ask"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "aws sts get-caller-identity"}}}, "ask"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "make bootstrap"}}}, "ask"),
@@ -115,10 +158,25 @@ def self_test() -> int:
         ({"tool_name": "Bash", "tool_input": {"command": "git status"}}, "allow"),
         ({"tool_name": "Read", "tool_input": {"file_path": "/repo/.env"}}, "deny"),
         ({"tool_name": "Edit", "tool_input": {"file_path": "/repo/x.tf"}}, "allow"),
+        ({"tool_name": "Bash", "tool_input": {"command": "git push origin main"}}, "deny"),
+        ({"tool_name": "Bash", "tool_input": {"command": "git push -q origin HEAD:main"}}, "deny"),
+        ({"tool_name": "Bash", "tool_input": {"command": "git push origin x:refs/heads/main"}}, "deny"),
+        ({"tool_name": "Bash", "tool_input": {"command": "git push -u origin lab00/stat-9-x"}}, "allow"),
+        ({"tool_name": "Bash", "tool_input": {"command": "git push origin main-notes"}}, "allow"),
     ]
     def run(ev):
         return evaluate_claude(ev) if "tool_name" in ev else evaluate(ev)
     failed = [i for i, (ev, want) in enumerate(cases, 1) if run(ev)["decision"] != want]
+    # A push with no refspec follows the checkout's branch (the 2026-11-28 slip).
+    on = {"/r": "main", "/r/wt": "lab00/x"}.get
+    for cmd, cwd, want in [
+        ("git push -q", "/r", True),
+        ("git push", "/r/wt", False),
+        ("cd /r && git commit -m x && git push", "/r/wt", True),
+        ("cd wt && git push", "/r", False),
+    ]:
+        if pushes_to_main(cmd, cwd, branch_of=lambda p: on(p, "")) != want:
+            failed.append(f"bare-push:{cmd}@{cwd}")
     if claude_reply({"decision": "allow"}) != "":
         failed.append("claude-allow-prints-nothing")
     if failed:
