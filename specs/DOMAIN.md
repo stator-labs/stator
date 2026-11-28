@@ -45,7 +45,7 @@ Four **simulated teams** own the platform and workloads:
 
 Team boundaries rely on automated checks rather than prose rules:
 
-- **AWS tags:** Simulated workload stacks set a `team` tag alongside mandatory `project`, `lab`, and `ephemeral` (or `runway:ephemeral`) tags.
+- **AWS tags:** Simulated workload stacks set a `team` tag alongside mandatory `project`, `lab`, `stack` and `ephemeral` tags.
 - **State prefixes:** OpenTofu stacks store state under distinct per-lab or platform prefixes in S3.
 - **Kubernetes namespaces:** Workloads run in isolated per-team namespaces.
 - **Code ownership:** GitHub `CODEOWNERS` maps repository paths to owning teams.

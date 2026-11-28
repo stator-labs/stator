@@ -52,7 +52,7 @@ Verified free-tier services and operational limits as of November 2026. Probe an
 
 - **Limits:** `$0` idle baseline. AWS grants the first `2` action-enabled budgets free, which covers Stator's `$5`, `$15`, and `$30` alerts plus the `$30` kill-switch SCP action.
 - **Role:** `Management` holds the AWS Organization, guardrail SCPs, 90-day org CloudTrail, IAM Access Analyzer, Identity Center, and budgets. `Labs` (`runway-labs` in `stator-labs` OU) runs CI (`stator-ci-plan-pr`, `stator-ci-plan-main`, `stator-ci-apply`, `stator-ci-reaper`) and ephemeral lab stacks.
-- **Guardrails:** Use native IAM `job_workflow_ref` conditions and GitHub `sub` claim customization (no static IAM keys). Enforce `default_tags` (`project`, `lab`, `ephemeral` or `runway:ephemeral`) with Checkov and commit `.terraform.lock.hcl` for `linux_amd64` and `darwin_arm64`. See [platform/infra/README.md](../platform/infra/README.md).
+- **Guardrails:** Use native IAM `job_workflow_ref` conditions and GitHub `sub` claim customization (no static IAM keys). Enforce `default_tags` (`project`, `lab`, `stack`, `ephemeral`) with Checkov `CKV_STATOR_1` and commit `.terraform.lock.hcl` for `linux_amd64` and `darwin_arm64`. See [platform/infra/README.md](../platform/infra/README.md).
 
 ## 7. Supabase (optional for app labs)
 

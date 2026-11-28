@@ -19,10 +19,10 @@ terraform {
 
 locals {
   tags = {
-    project            = "runway"
-    lab                = "00"
-    "runway:ephemeral" = "false"
-    "runway:stack"     = "foundation"
+    project   = "stator"
+    lab       = "platform"
+    stack     = "foundation"
+    ephemeral = "false"
   }
 }
 

@@ -24,10 +24,10 @@ provider "aws" {
 
   default_tags {
     tags = {
-      project            = "stator"
-      lab                = "00"
-      "runway:ephemeral" = "false"
-      "stator:stack"     = "labs-bootstrap"
+      project   = "stator"
+      lab       = "platform"
+      stack     = "labs-bootstrap"
+      ephemeral = "false"
     }
   }
 }

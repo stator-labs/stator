@@ -13,4 +13,4 @@
 - `apply-alert.sh`: keeps two rolling issues, "Infrastructure: apply waiting" (links the one run to approve) and "Infrastructure: main is failing".
 - `cloud-setup.sh`: pinned, SHA256-checked tool install for the Cloud-Project environment and CI.
 - `antigravity-setup.sh`: user-space install for Antigravity cloud VMs (`.agents/environment.json`), reading the same pins from `cloud-setup.sh`.
-- `checkov/`: custom checkov check `CKV_RUNWAY_1`, which requires `default_tags` on every AWS provider.
+- `checkov/`: custom checkov check `CKV_STATOR_1`, which requires `default_tags` with `project`, `lab`, `stack`, `ephemeral` on every AWS provider.
