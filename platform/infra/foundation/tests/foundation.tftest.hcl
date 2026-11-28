@@ -374,3 +374,88 @@ run "rejects_a_bad_alert_email" {
 
   expect_failures = [var.alert_email]
 }
+
+run "org_enables_the_four_policy_types" {
+  command = plan
+
+  assert {
+    condition = toset(aws_organizations_organization.this.enabled_policy_types) == toset([
+      "DECLARATIVE_POLICY_EC2", "RESOURCE_CONTROL_POLICY", "SERVICE_CONTROL_POLICY", "TAG_POLICY",
+    ])
+    error_message = "The org must enable SCPs, RCPs, EC2 declarative policies and tag policies."
+  }
+}
+
+run "protect_platform_scp_exempts_only_the_admin_role" {
+  command = plan
+
+  assert {
+    condition = alltrue([for s in jsondecode(aws_organizations_policy.protect_platform.content).Statement :
+    s.Effect == "Deny" && s.Condition.ArnNotLike["aws:PrincipalArn"] == local.admin_role_pattern])
+    error_message = "Every protect-platform statement must deny everyone except the stator-admin SSO role."
+  }
+
+  assert {
+    condition     = endswith(local.admin_role_pattern, "AWSReservedSSO_stator-admin_*") && !strcontains(local.admin_role_pattern, "AWSReservedSSO_*")
+    error_message = "The exemption must name the stator-admin permission set, not every SSO role."
+  }
+
+  assert {
+    condition = [for s in jsondecode(aws_organizations_policy.protect_platform.content).Statement : s.Resource
+    if s.Sid == "ProtectPlatformRoles"][0] == "arn:aws:iam::*:role/stator/platform/*"
+    error_message = "Role protection must cover /stator/platform/ only, so apply can still manage workload roles."
+  }
+}
+
+run "rcp_keeps_s3_inside_the_org" {
+  command = plan
+
+  assert {
+    condition = alltrue([for s in jsondecode(aws_organizations_policy.s3_perimeter.content).Statement :
+    s.Effect == "Deny" && s.Principal == "*" && s.Action == "s3:*"])
+    error_message = "RCP statements must be Deny with Principal \"*\", and cover S3 only."
+  }
+
+  assert {
+    condition = [for s in jsondecode(aws_organizations_policy.s3_perimeter.content).Statement : s
+    if s.Sid == "DenyS3OutsideOrg"][0].Condition.BoolIfExists["aws:PrincipalIsAWSService"] == "false"
+    error_message = "AWS service principals must stay exempt, or services writing to S3 break."
+  }
+}
+
+run "ec2_baseline_matches_lab00" {
+  command = plan
+
+  assert {
+    condition     = jsondecode(aws_organizations_policy.ec2_baseline.content).ec2_attributes.instance_metadata_defaults.http_tokens["@@assign"] == "required"
+    error_message = "The EC2 baseline must require IMDSv2."
+  }
+
+  assert {
+    condition     = jsondecode(aws_organizations_policy.ec2_baseline.content).ec2_attributes.snapshot_block_public_access.state["@@assign"] == "block_all_sharing"
+    error_message = "The EC2 baseline must block all public snapshot sharing, as Lab 00 does."
+  }
+}
+
+run "tag_policy_requires_the_four_tags" {
+  command = plan
+
+  assert {
+    condition     = toset(keys(jsondecode(aws_organizations_policy.required_tags.content).tags)) == toset(["project", "lab", "stack", "ephemeral"])
+    error_message = "The tag policy must require project, lab, stack and ephemeral."
+  }
+}
+
+run "v2_policies_attach_to_the_labs_ou_not_the_root" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for a in aws_organizations_policy_attachment.labs_v2 : a.target_id == aws_organizations_organizational_unit.labs.id])
+    error_message = "Attach the v2 policies to the labs OU, never the root."
+  }
+
+  assert {
+    condition     = length(aws_organizations_policy_attachment.labs_v2) == 4
+    error_message = "All four v2 policies must be attached."
+  }
+}
