@@ -36,8 +36,9 @@ data "aws_iam_policy_document" "boundary" {
 }
 
 resource "aws_iam_policy" "boundary" {
-  name        = "stator-boundary"
-  path        = local.iam_path
-  description = "Permissions boundary for every role created by stator-ci-apply in the labs account."
+  name = "stator-boundary"
+  path = local.iam_path
+  # Frozen text: a new description forces a replace, which AWS refuses while roles use the boundary.
+  description = "Permissions boundary for every role created by stator-apply in the labs account."
   policy      = data.aws_iam_policy_document.boundary.json
 }
