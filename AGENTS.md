@@ -36,7 +36,7 @@ Why and what enforces it: [docs/human-in-the-loop.md](docs/human-in-the-loop.md)
   - **Deletion:** resources, data, issues, schedules, unmerged branches.
   - **Public:** comments on others' PRs, posts, emails.
   - **Scope:** work past **Done when**, >1 lab, >~300 changed lines, or repo-wide rules/pipelines.
-- **Tier 3 · Never:** AWS credentials in an agent session, running `make bootstrap`, disabling a guardrail, force-pushing `main`, approving your own deploy, or auto-merging outside the allow-list.
+- **Tier 3 · Never:** AWS credentials in an agent session, running a terminal stack's `make apply` or `make cutover`, disabling a guardrail, force-pushing `main`, approving your own deploy, or auto-merging outside the allow-list.
 - A yes covers one exact change. Unsure of the tier? Treat it as Tier 2.
 
 ## Workflow

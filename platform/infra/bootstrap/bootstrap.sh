@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Called by `make bootstrap`. Idempotent:
+# Called by `make apply` and `make plan`. Idempotent:
 #   1. apply this stack (local state on the first run, the S3 bucket afterwards)
 #   2. move local state into the bucket (first run only)
 # It writes nothing to GitHub: CI never assumes a management-account role (IaC platform v2).
@@ -39,7 +39,7 @@ if probe=$(aws s3api head-object --bucket "$BUCKET" --key "$STATE_KEY" 2>&1); th
   tofu init -input=false -reconfigure -backend-config="bucket=$BUCKET"
   FIRST_RUN=false
 elif printf '%s' "$probe" | grep -qE '\(404\)|Not Found'; then
-  [ "$MODE" = plan ] && die "no remote state yet; run make bootstrap first"
+  [ "$MODE" = plan ] && die "no remote state yet; run make apply first"
   say "First run: local state (terraform.tfstate in this folder)"
   printf 'terraform {\n  backend "local" {}\n}\n' >"$OVERRIDE"
   tofu init -input=false -reconfigure
