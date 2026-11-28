@@ -14,6 +14,11 @@ mock_provider "aws" {
   }
 }
 
+# TEMPORARY (PR 60 proof): mock for the provider in tag-proof.tf.
+mock_provider "aws" {
+  alias = "no_stack"
+}
+
 run "s3_public_access_is_blocked_account_wide" {
   command = plan
 
