@@ -1,6 +1,6 @@
 ---
 title: Bot identity (stator-bot)
-updated: 2026-11-22
+updated: 2026-11-28
 ---
 
 # Bot identity (`stator-bot`)
@@ -36,6 +36,7 @@ Leave every other permission at **No access**.
 | **Contents** | Read and write | Push branches and commits |
 | **Pull requests** | Read and write | Open PRs and enable auto-merge |
 | **Metadata** | Read-only | Mandatory default |
+| **Actions**, **Checks**, **Commit statuses** | Read-only | Agents read CI results (`gh pr checks`, `gh run view`) |
 | **Workflows** | **No access** | Bot cannot rewrite `.github/workflows/` on its own |
 | **Administration / Environments** | **No access** | Bot cannot touch rulesets or `aws-apply` |
 
@@ -59,16 +60,26 @@ Any workflow that opens PRs mints a 1-hour token with `actions/create-github-app
     private-key: ${{ secrets.STATOR_BOT_PRIVATE_KEY }}
 ```
 
-## 3. Mint a 1-hour token locally (replaces personal PATs)
-Save the App ID and `.pem` key once in `~/.config/stator/`, then run `tools/bot-token.py`:
+## 3. Run every local GitHub call as the bot
+Save the App ID and `.pem` key once in `~/.config/stator/`, then run the setup script:
 
 ```bash
-chmod 600 ~/.config/stator/stator-bot.pem
+mkdir -p ~/.config/stator
+mv ~/Downloads/stator-bot.*.private-key.pem ~/.config/stator/stator-bot.pem
 echo "<your-app-id>" > ~/.config/stator/app-id
-eval "$(python3 tools/bot-token.py)"
+tools/bot-setup.sh
 ```
 
-One command refreshes a 1-hour `GH_TOKEN` for `gh` and `git push` with zero long-lived PATs on disk.
+The script sets a repo-local git credential helper and a `gh` function, so `git push` and `gh` inside this repo mint a cached 1-hour bot token (`tools/bot-token.py`). Then remove your own login, which is the hard part of the guardrail:
+
+```bash
+gh auth logout --hostname github.com --user yaaf-some
+printf 'protocol=https\nhost=github.com\n\n' | git credential-osxkeychain erase
+```
+
+With no owner token on the Mac, a call that skips the bot fails with a 401 instead of running as an admin. You merge in the browser, signed in with your passkey. The bot has no `Workflows` permission, so a change under `.github/workflows/` needs your push from the browser or a short-lived login.
+
+**Why not trust the hook alone?** On 2026-11-28 an agent pushed 2 commits to `main` with Yaaf's admin token, which the ruleset exempts. A hook matches command text and can be bypassed; a missing credential cannot.
 
 ## 4. Enable real `CODEOWNERS` + Merge Queue on `main`
 In `stator-labs/stator` **Settings -> Rules -> Rulesets (`main`)**:
