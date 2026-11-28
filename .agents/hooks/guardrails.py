@@ -35,7 +35,8 @@ ASK_CMD = [
     (re.compile(r"\bgit\s+push\b.*(--force|-f\b|--force-with-lease|--delete\b)"), "Destructive git push needs confirmation."),
     (re.compile(r"\btofu\b.*\b(apply|destroy|import|state)\b"), "State-changing OpenTofu command needs confirmation."),
     (re.compile(r"(^|[;&|\s])aws\s+"), "AWS CLI runs in Yaaf's terminal or CI, not agent sessions."),
-    (re.compile(r"\bmake\s+bootstrap\b"), "Bootstrap runs in Yaaf's terminal only."),
+    # Terminal stacks (bootstrap, labs-bootstrap, foundation) apply with these; bootstrap is the old name.
+    (re.compile(r"\bmake\s+(apply|bootstrap|cutover)\b"), "Terminal stacks apply in Yaaf's terminal only."),
     (re.compile(r"\bgh\s+(secret|variable)\s+(set|delete|remove)\b"), "Changing GitHub secrets or variables needs confirmation."),
     (re.compile(r"\bgh\s+api\b.*(-X|--method)\s+(DELETE|PUT)\b"), "Mutating GitHub API call needs confirmation."),
 ]
@@ -99,6 +100,9 @@ def self_test() -> int:
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "tofu apply"}}}, "ask"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "aws sts get-caller-identity"}}}, "ask"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "make bootstrap"}}}, "ask"),
+        ({"tool_name": "Bash", "tool_input": {"command": "cd platform/infra/foundation && make apply"}}, "ask"),
+        ({"tool_name": "Bash", "tool_input": {"command": "make cutover"}}, "ask"),
+        ({"tool_name": "Bash", "tool_input": {"command": "make plan"}}, "allow"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 tools/docs-lint.py"}}}, "allow"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh pr merge 39 --auto"}}}, "allow"),
         ({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh pr merge 39 --auto --admin"}}}, "deny"),

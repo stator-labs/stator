@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Terminal-only bootstrap for the labs account (STAT-36 Step B). Idempotent:
-#   apply   - create stator-* state bucket, OIDC provider, and plan/apply/reaper roles in labs
+#   apply   - state bucket, OIDC provider, stator-boundary and the stator-ci-* roles in labs
 #             (does NOT flip GitHub repo variables until you run `make cutover`)
 #   plan    - read-only drift check against remote state
 #   cutover - point GitHub repo variables at the labs roles and state bucket
@@ -51,7 +51,7 @@ if probe=$(aws s3api head-object --bucket "$BUCKET" --key "$STATE_KEY" 2>&1); th
   tofu init -input=false -reconfigure -backend-config="bucket=$BUCKET"
   FIRST_RUN=false
 elif printf '%s' "$probe" | grep -qE '\(404\)|Not Found'; then
-  [ "$MODE" = apply ] || die "no remote state yet; run make bootstrap first"
+  [ "$MODE" = apply ] || die "no remote state yet; run make apply first"
   say "First run: local state (terraform.tfstate in this folder)"
   printf 'terraform {\n  backend "local" {}\n}\n' >"$OVERRIDE"
   tofu init -input=false -reconfigure
