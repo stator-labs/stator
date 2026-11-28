@@ -156,7 +156,9 @@ jobs:
           HEAD_SHA: ${{ inputs.head_sha }}
           PLAN_PREFIX: plans/${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          set -uo pipefail
+          # Not -e (GitHub's default): tofu plan exits 2 when there are changes, and every
+          # exit code below is read by hand. Failures go to failed=1 and the last step.
+          set +e -uo pipefail
           n=$(jq length <<<"$STACKS")
           limit=$(( 60000 / (n > 0 ? n : 1) ))
           failed=0
