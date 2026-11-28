@@ -30,11 +30,11 @@ flowchart LR
 | Gate | Covers | Where | State |
 |---|---|---|---|
 | `aws-apply` approval | Manual-lane AWS applies: one saved plan, checked by SHA-256, gated again after approval. Auto-lane plans use `aws-apply-auto` (no reviewer, `main` only) | GitHub environments trusted by `stator-ci-apply` | live |
-| `main` ruleset | No direct pushes; `Docs: lint`, `Infrastructure: required checks`, `Policy: trust paths`, `Workflows: lint` | GitHub ruleset | live |
+| `main` ruleset | No direct pushes, except admins (exempt, so Yaaf can merge his own PRs; agents run as Yaaf, so the hook below stops their pushes); `Docs: lint`, `Infrastructure: required checks`, `Policy: trust paths`, `Workflows: lint` | GitHub ruleset | live |
 | `Policy: trust paths` | Blocks auto-merge outside the allow-list | `policy.yml` (`pull_request_target` on `main`, reads filenames only). An Actions event policy allows that trigger for this file only (`.github/actions-policies/`) | live |
 | `Workflows: lint` | Unpinned actions, injection, over-broad perms, shell errors (zizmor + actionlint) | `workflows.yml` | live |
 | Dependabot | SHA-pinned action bumps, 7-day cooldown | `.github/dependabot.yml` | live |
-| Agent hook guardrails | Denies PR merge/review and reading secrets (`.env`, `*.key`, `*.auto.tfvars`); asks before `aws`, `tofu apply/destroy`, force push | `.agents/hooks.json` + `.agents/hooks/guardrails.py` | live |
+| Agent hook guardrails | Denies PR merge/review, any push to `main` (explicit, or a plain `git push` while on `main`) and reading secrets (`.env`, `*.key`, `*.auto.tfvars`); asks before `aws`, `tofu apply/destroy`, force push | `.agents/hooks.json` + `.agents/hooks/guardrails.py` | live |
 | Style & ID linters | Stock phrases, em dashes, leaked AWS account IDs/keys | `tools/docs-lint.py`, `tools/identifier-check.py` | live |
 | IAM boundary & SCPs | Caps CI roles and blocks costly/out-of-region labs spend | `platform/infra/bootstrap`, `platform/infra/foundation` | live |
 | Budgets & $30 kill switch | Spend alerts + automatic deny-new-spend SCP on labs OU | `platform/infra/foundation` | live |
