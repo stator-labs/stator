@@ -30,7 +30,7 @@ flowchart LR
 | Gate | Covers | Where | State |
 |---|---|---|---|
 | `aws-apply` approval | Manual-lane AWS applies: one saved plan, checked by SHA-256, gated again after approval. Auto-lane plans use `aws-apply-auto` (no reviewer, `main` only) | GitHub environments trusted by `stator-ci-apply` | live |
-| `main` ruleset | No direct pushes, admins included (admin bypass only through a PR merge since 2026-11-28); `Docs: lint`, `Infrastructure: required checks`, `Policy: trust paths`, `Workflows: lint` | GitHub ruleset | live |
+| `main` ruleset | No direct pushes, except admins (exempt, so Yaaf can merge his own PRs; agents run as Yaaf, so the hook below stops their pushes); `Docs: lint`, `Infrastructure: required checks`, `Policy: trust paths`, `Workflows: lint` | GitHub ruleset | live |
 | `Policy: trust paths` | Blocks auto-merge outside the allow-list | `policy.yml` (`pull_request_target` on `main`, reads filenames only). An Actions event policy allows that trigger for this file only (`.github/actions-policies/`) | live |
 | `Workflows: lint` | Unpinned actions, injection, over-broad perms, shell errors (zizmor + actionlint) | `workflows.yml` | live |
 | Dependabot | SHA-pinned action bumps, 7-day cooldown | `.github/dependabot.yml` | live |
