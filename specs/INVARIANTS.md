@@ -47,7 +47,7 @@ Never commit AWS account IDs, static IAM keys, or personal emails to Git. [ident
 
 ## 4. Blast-radius and `$0` idle protection
 
-Keep `prevent_destroy` on the AWS Organization, the `Labs` account (`close_on_deletion = false`), and the org CloudTrail bucket. Run budgets at `$5`, `$15`, and `$30`, with the `$30` kill-switch SCP (`runway-labs-deny-new-spend`) configured as an action-enabled budget under the 2 free action-enabled budgets. Tag every AWS resource (`project`, `lab`, `ephemeral` or `runway:ephemeral`, checked by Checkov) and pair every ephemeral stack with a teardown path and nightly reaper.
+Keep `prevent_destroy` on the AWS Organization, the `Labs` account (`close_on_deletion = false`), and the org CloudTrail bucket. Run budgets at `$5`, `$15`, and `$30`, with the `$30` kill-switch SCP (`runway-labs-deny-new-spend`) configured as an action-enabled budget under the 2 free action-enabled budgets. Tag every AWS resource (`project`, `lab`, `stack`, `ephemeral`, checked by Checkov) and pair every ephemeral stack with a teardown path and nightly reaper.
 
 ## 5. Proof-first lab completion
 

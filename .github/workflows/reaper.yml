@@ -1,6 +1,6 @@
 name: Reaper
 
-# Nightly dry run: lists resources tagged runway:ephemeral=true and deletes nothing.
+# Nightly dry run: lists resources tagged ephemeral=true and deletes nothing.
 # stator-ci-reaper trusts only this file on main (the schedule and manual runs). The AWS
 # trust policy refuses pull requests and other branches, and the job also stops early on them.
 # GitHub pauses schedules in a public repo after 60 days without activity; the weekly
@@ -47,8 +47,8 @@ jobs:
       - name: Show OIDC claims (the role's trust policy must match them)
         if: failure() && steps.aws.outcome == 'failure'
         run: python3 tools/oidc-claims.py
-      - name: Find resources tagged runway:ephemeral=true
+      - name: Find resources tagged ephemeral=true
         run: |
           aws resourcegroupstaggingapi get-resources \
-            --tag-filters Key=runway:ephemeral,Values=true \
+            --tag-filters Key=ephemeral,Values=true \
             | python3 tools/reaper.py >> "$GITHUB_STEP_SUMMARY"

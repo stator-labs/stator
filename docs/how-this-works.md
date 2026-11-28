@@ -46,7 +46,7 @@ flowchart LR
 
 ## Real AWS without surprise bills
 - Budgets at $5 / $15 / $30, Cost Anomaly Detection, and an automatic $30 labs kill-switch SCP in `platform/infra/foundation`.
-- Mandatory tags (`project`, `lab`, `ephemeral`) enforced by Checkov.
+- Mandatory tags (`project`, `lab`, `stack`, `ephemeral`) enforced by Checkov.
 - Nightly reaper lists ephemeral resources (`reaper.yml`); `make nuke` arrives with Lab 03.
 - Agents write OpenTofu; GitHub Actions plans on PRs and applies after merge ([platform/infra](../platform/infra/README.md)). Only `bootstrap/` and `foundation/` run from Yaaf's terminal.
 

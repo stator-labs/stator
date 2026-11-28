@@ -23,9 +23,10 @@ provider "aws" {
 
   default_tags {
     tags = {
-      project            = "runway"
-      lab                = "00"
-      "runway:ephemeral" = "false"
+      project   = "stator"
+      lab       = "00"
+      stack     = "lab00"
+      ephemeral = "false"
     }
   }
 }

@@ -109,7 +109,7 @@ jobs:
           done
       - name: tflint
         run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
-      - name: checkov (includes CKV_RUNWAY_1, required default_tags)
+      - name: checkov (includes CKV_STATOR_1, required default_tags)
         run: checkov -d . --framework terraform --external-checks-dir tools/checkov --compact --quiet
 
   plan:

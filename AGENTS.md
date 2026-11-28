@@ -13,7 +13,7 @@ Yaaf owns Stator (see `README.md`). You propose; he approves real risk.
 - **Foundation-first, no ADRs.** Lab 00 is the prerequisite; Labs 01 to 11 + D stand alone. Use named Tracks (not phases) and record choices inline as short "Why not X?" notes (2–3 sentences).
 - **Real AWS beats emulation.** AWS Emulator, kind and k3d are inner-loop only.
 - **Delete what Yaaf drops.** Never keep "just in case".
-- **$0 idle.** Tag every AWS resource (`project`, `lab`, `ephemeral`) and give it a teardown path.
+- **$0 idle.** Tag every AWS resource (`project`, `lab`, `stack`, `ephemeral`) and give it a teardown path.
 - **Supply chain:** pin GitHub Actions by commit SHA and images by digest. Explain every new dependency.
 
 ## Writing and tone

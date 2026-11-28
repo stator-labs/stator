@@ -9,7 +9,7 @@ service's delete permission.
 Account numbers in ARNs are replaced with "(account)".
 
 Usage: aws resourcegroupstaggingapi get-resources \\
-         --tag-filters Key=runway:ephemeral,Values=true | python3 tools/reaper.py
+         --tag-filters Key=ephemeral,Values=true | python3 tools/reaper.py
 Standard library only.
 """
 import json
@@ -40,9 +40,9 @@ def main() -> int:
     print("## Reaper dry run\n")
     print("Nothing is deleted. Tags carry no creation time, so no resource is checked against the 6-hour limit yet.\n")
     if not rows:
-        print("No resources are tagged `runway:ephemeral=true`.")
+        print("No resources are tagged `ephemeral=true`.")
         return 0
-    print(f"{len(rows)} resource(s) tagged `runway:ephemeral=true`:\n")
+    print(f"{len(rows)} resource(s) tagged `ephemeral=true`:\n")
     print("| Service | Resource | Lab | Project |\n|---|---|---|---|")
     for svc, arn, lab, project in rows:
         print(f"| {svc} | `{arn}` | {lab or 'none'} | {project or 'none'} |")
