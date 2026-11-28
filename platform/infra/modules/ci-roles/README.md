@@ -5,8 +5,8 @@ bootstrap stack; CI never manages its own roles.
 
 | Preset | Trusts (`sub`) | Workflow (`job_workflow_ref`) | Grants |
 |---|---|---|---|
-| `plan-pr` | `<prefix>:pull_request` | `workflow_refs.plan` | ReadOnlyAccess, `state-read`, `state-deny` (no `plans/`, no terminal state, no lock) |
-| `plan-main` | `<prefix>:ref:refs/heads/main` | `workflow_refs.plan` | ReadOnlyAccess, `state-read`, `state-lock`, `plans-write` |
+| `plan-pr` | `<prefix>:pull_request` | `workflow_refs.plan` | ReadOnlyAccess, `state-read`, `state-deny` (no `plans/`, no terminal state, no lock), `plan-checks` |
+| `plan-main` | `<prefix>:ref:refs/heads/main` | `workflow_refs.plan` | ReadOnlyAccess, `state-read`, `state-lock`, `plans-write`, `plan-checks` |
 | `apply` | `<prefix>:environment:<each apply environment>` | `workflow_refs.apply` | PowerUserAccess, `iam-scoped` (IAM only under `workload_path`, boundary required) |
 | `reaper` | `<prefix>:ref:refs/heads/main` | `workflow_refs.reaper` | `tag-read`, carries the boundary |
 
