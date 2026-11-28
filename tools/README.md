@@ -6,7 +6,8 @@
 - `tofu-stacks.py`: lists OpenTofu stacks from `platform/stacks.json` (`all`, `ci`, `changed`) and checks every stack is listed with its own S3 state key.
 - `reaper.py`: turns the tagging API output into the nightly reaper's dry-run report. It deletes nothing and hides account numbers.
 - `oidc-claims.py`: prints the non-secret claims of a job's GitHub OIDC token, to debug AWS role trust policies.
-- `bot-token.py`: mints a 1-hour `GH_TOKEN` from `~/.config/stator/stator-bot.pem` and `~/.config/stator/app-id` (`eval "$(python3 tools/bot-token.py)"`).
+- `bot-token.py`: mints a 1-hour `stator-bot` token from `~/.config/stator/stator-bot.pem` and `~/.config/stator/app-id`, cached until 10 minutes before expiry. Also a git credential helper (`--git-credential`).
+- `bot-setup.sh`: one-time Mac setup so `git` and `gh` in this repo run as `stator-bot` ([guide](../docs/bot-identity.md)).
 - `plan-gate.py`: classifies an OpenTofu plan JSON (`tofu show -json tfplan`) into `auto` (`aws-apply-auto`), `manual` (`aws-apply`), or `deny` (hard policy failure). Rules come from `platform/stacks.json` on `main`. Denies NotAction, forbidden actions, lab roles without `stator-boundary` or outside `/stator/workload/`; sends unknown-at-plan policies to manual.
 - `provider-allowlist.py` (list in `platform/stacks.json`): refuses a stack whose lockfile lists a provider outside the allowlist, or that commits `.terraform/` or `terraform.d/`. The plan workflow runs it from `main` before `tofu init`.
 - `ci-target.sh`: derives a `stator-ci-*` role ARN and the `stator-tfstate-<account>` bucket from `AWS_<ACCOUNT>_ACCOUNT_ID`, and fails fast when that variable is missing. Used by `plan.yml` and `apply.yml`.

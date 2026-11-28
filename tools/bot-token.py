@@ -3,12 +3,15 @@
 
 Reads the App ID from STATOR_BOT_APP_ID or ~/.config/stator/app-id, and the
 private key from STATOR_BOT_KEY_PATH or ~/.config/stator/stator-bot.pem.
-Prints `export GH_TOKEN=<token>` to stdout for `eval "$(python3 tools/bot-token.py)"`.
+Tokens are cached in ~/.cache/stator/bot-token.json (mode 600) and reused until
+10 minutes before they expire, so every call is cheap.
 Never prints the token to stderr or logs.
 
 Standard library + openssl CLI only.
 Usage:
-  eval "$(python3 tools/bot-token.py)"
+  eval "$(python3 tools/bot-token.py)"            # export GH_TOKEN=<token>
+  python3 tools/bot-token.py --git-credential get  # git credential helper (tools/bot-setup.sh)
+  python3 tools/bot-token.py --token               # raw token, for the gh wrapper only
   python3 tools/bot-token.py --self-test
 """
 import base64
@@ -48,6 +51,28 @@ def resolve_key_path() -> Path:
     return path
 
 
+CACHE = Path.home() / ".cache/stator/bot-token.json"
+REUSE_MARGIN = 600  # seconds of validity a cached token must still have
+
+
+def cached_token(now: float) -> str:
+    try:
+        data = json.loads(CACHE.read_text(encoding="utf-8"))
+        if data["expires_at"] - now > REUSE_MARGIN:
+            return data["token"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return ""
+
+
+def save_token(token: str, expires_at: str) -> None:
+    exp = time.mktime(time.strptime(expires_at, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(CACHE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"token": token, "expires_at": exp}, fh)
+
+
 def api(path: str, jwt: str, method: str = "GET") -> object:
     req = urllib.request.Request(
         f"https://api.github.com{path}",
@@ -76,9 +101,9 @@ def self_test() -> int:
     return 0
 
 
-def main() -> int:
-    if sys.argv[1:] == ["--self-test"]:
-        return self_test()
+def mint() -> str:
+    if token := cached_token(time.time()):
+        return token
     app_id = resolve_app_id()
     key_path = resolve_key_path()
     unsigned = build_jwt_unsigned(app_id, int(time.time()))
@@ -92,8 +117,22 @@ def main() -> int:
         sys.exit("bot-token: no installations found for this GitHub App")
     inst_id = installs[0]["id"]
     token_resp = api(f"/app/installations/{inst_id}/access_tokens", jwt, method="POST")
-    token = token_resp["token"]
-    print(f"export GH_TOKEN={token}")
+    save_token(token_resp["token"], token_resp["expires_at"])
+    return token_resp["token"]
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if args == ["--self-test"]:
+        return self_test()
+    if args[:1] == ["--git-credential"]:
+        # git calls the helper with get, store or erase. Only get returns anything.
+        if args[1:] == ["get"]:
+            sys.stdin.read()
+            print(f"username=x-access-token\npassword={mint()}")
+        return 0
+    token = mint()
+    print(token if args == ["--token"] else f"export GH_TOKEN={token}")
     return 0
 
 

@@ -38,7 +38,7 @@ flowchart LR
 | Style & ID linters | Stock phrases, em dashes, leaked AWS account IDs/keys | `tools/docs-lint.py`, `tools/identifier-check.py` | live |
 | IAM boundary & SCPs | Caps CI roles and blocks costly/out-of-region labs spend | `platform/infra/bootstrap`, `platform/infra/foundation` | live |
 | Budgets & $30 kill switch | Spend alerts + automatic deny-new-spend SCP on labs OU | `platform/infra/foundation` | live |
-| Bot identity (`stator-bot`) | Separates bot PRs from Yaaf so `CODEOWNERS` and Merge Queue work natively ([guide](bot-identity.md)) | `STAT-35` / `STAT-46` | planned |
+| Bot identity (`stator-bot`) | Separates bot PRs from Yaaf so `CODEOWNERS` and Merge Queue work natively ([guide](bot-identity.md)) | `STAT-35` / `STAT-46` / `STAT-57` | wiring (`tools/bot-setup.sh`) |
 | OPA plan gate + Infracost | Auto-passes $0, non-destructive, non-IAM labs plans; routes risky plans to Yaaf | `STAT-34` | planned |
 
 ## Sources
