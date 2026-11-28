@@ -28,7 +28,7 @@ flowchart LR
 
 ## Stack rules
 - **State:** S3 backend, key `<state_key or id>/terraform.tfstate` from [`platform/stacks.json`](../stacks.json), `use_lockfile = true`. CI derives the bucket from `AWS_LABS_ACCOUNT_ID` (`tools/ci-target.sh`) and passes it with `-backend-config`, so no account ID sits in git. Checked by `tools/tofu-stacks.py check`.
-- **Tags:** every `provider "aws"` sets `default_tags`: `project = "stator"`, `lab` (`00`..`11`, `d` or `platform`), `stack` (its ID in `stacks.json`) and `ephemeral` (`true` or `false`). Checked by Checkov `CKV_STATOR_1` ([tools/checkov](../../tools/checkov/)).
+- **Tags:** every `provider "aws"` sets `default_tags`: `project = "stator"`, `lab` (`00`..`11`, `d` or `platform`), `stack` (its ID in `stacks.json`) and `ephemeral` (`true` or `false`). Checked by Checkov `CKV_STATOR_1` ([tools/checkov](../../tools/checkov/)). Labs-account stacks also set `tag_policy_compliance = "error"`, so the plan fails when a resource lacks a tag the `stator-required-tags` policy requires (EC2 and S3 buckets).
 - **IAM:** roles and policies live under `/runway/` (`/stator/` after Step B) and attach `permissions_boundary`.
 - **OIDC roles:** declare `variable "github_sub_prefix"` (no default). Only terminal-only stacks hold OIDC roles, so the bootstrap scripts pass it and CI never does.
 - **Providers:** CI plans only stacks whose lockfile lists allowed providers (`aws`, `random`, `tls`). `tools/provider-allowlist.py` runs from `main` before `tofu init`, because plan runs provider code with AWS credentials.
@@ -53,7 +53,8 @@ flowchart LR
    }
 
    provider "aws" {
-     region = "us-west-2"
+     region                = "us-west-2"
+     tag_policy_compliance = "error"
      default_tags {
        tags = { project = "stator", lab = "03", stack = "lab03", ephemeral = "true" }
      }

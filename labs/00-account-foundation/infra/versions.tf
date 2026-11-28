@@ -21,6 +21,9 @@ terraform {
 provider "aws" {
   region = "us-west-2"
 
+  # The org tag policy (stator-required-tags) fails the plan when a resource lacks a required tag.
+  tag_policy_compliance = "error"
+
   default_tags {
     tags = {
       project   = "stator"
