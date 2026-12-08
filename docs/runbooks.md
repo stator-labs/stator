@@ -32,6 +32,8 @@ Every lab `## Operations` section (or dedicated `RUNBOOK.md` for complex labs) m
 
 ## 3. Sources
 
+Sources [1] to [13] come from `career-os` `docs/runbooks/RESEARCH.md`. Sources [14] to [16] were NOT fetched in this run (no web search or extract provider was configured), so treat them as unverified leads until someone reads them.
+
 - [1] Google SRE Workbook: Incident Response (Ch. 9): https://sre.google/workbook/incident-response
 - [2] Google SRE Workbook: Postmortem Culture (Ch. 10): https://sre.google/workbook/postmortem-culture
 - [4] PagerDuty: What is a Runbook?: https://www.pagerduty.com/resources/automation/learn/what-is-a-runbook
