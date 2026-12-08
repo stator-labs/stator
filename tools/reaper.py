@@ -46,9 +46,9 @@ def main() -> int:
     print("| Service | Resource | Lab | Project |\n|---|---|---|---|")
     for svc, arn, lab, project in rows:
         print(f"| {svc} | `{arn}` | {lab or 'none'} | {project or 'none'} |")
-    stray = [r for r in rows if r[3] != "runway"]
+    stray = [r for r in rows if r[3] != "stator"]
     if stray:
-        print(f"\n{len(stray)} of them lack `project=runway`. The reaper must never delete those.")
+        print(f"\n{len(stray)} of them lack `project=stator`. The reaper must never delete those.")
     return 0
 
 
