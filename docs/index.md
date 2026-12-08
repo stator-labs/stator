@@ -10,6 +10,7 @@ Plain Markdown. Renders cleanly on GitHub, mobile, Obsidian or any editor.
 ## Index
 - [how-this-works](how-this-works.md): board, automation loop, cost guardrails.
 - [human-in-the-loop](human-in-the-loop.md): risk tiers, two-lane HITL flow and enforcement map.
+- [runbooks](runbooks.md): operational runbook standard and landing-zone / OpenTofu best practices.
 - [bot-identity](bot-identity.md): `stator-bot` GitHub App setup (`CODEOWNERS`, Merge Queue, short-lived tokens).
 - [radar](radar.md): watched trends and tools (max 25 rows).
 - [research/2026-11-runway-report](research/2026-11-runway-report.md): baseline research report.

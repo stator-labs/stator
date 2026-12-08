@@ -31,6 +31,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 01 (Supply Chain Security), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** scaffold a new service repo with OIDC, CI gates, SLOs, and mandatory cost tags.
+- **Steps:** run the scaffold CLI/template against a scratch repo and push to trigger CI (planned).
+- **Verification:** generated repo passes `docs-lint`, `tofu test`, and `Workflows: lint` on first push.
+- **Rollback:** delete the generated scratch repo or PR; no persistent AWS resources are created.
+- **Teardown:** archive/delete scratch repo and run `make down` on any preview stack.
+
 ## Decisions
 _None yet._
 

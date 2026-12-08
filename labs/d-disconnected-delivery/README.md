@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 01 (Supply Chain Security), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** package one Stator service with Zarf and install it with egress blocked, emitting a signed evidence bundle.
+- **Steps:** build Zarf package, block external egress, run `zarf package deploy`, verify SBOM and signatures (planned).
+- **Verification:** deployment succeeds with zero outbound DNS/HTTP calls and valid cosign/SBOM output.
+- **Rollback:** `zarf package remove` and tear down local airgap test cluster.
+- **Teardown:** delete local cluster and temporary Zarf tarball (`$0` idle).
+
 ## Decisions
 _None yet._
 

@@ -47,9 +47,9 @@ flowchart LR
 ## Real AWS without surprise bills
 - Budgets at $5 / $15 / $30, Cost Anomaly Detection, and an automatic $30 labs kill-switch SCP in `platform/infra/foundation`.
 - Mandatory tags (`project`, `lab`, `stack`, `ephemeral`) enforced by Checkov.
-- Nightly reaper lists ephemeral resources (`reaper.yml`); `make nuke` arrives with Lab 03.
+- Nightly reaper lists ephemeral resources (`reaper.yml`, currently dry-run `VERIFIED`; live 6h-age deletion and `make nuke` are `UNVERIFIED` until Lab 03).
 - Agents write OpenTofu; GitHub Actions plans on PRs and applies after merge ([platform/infra](../platform/infra/README.md)). Only `bootstrap/` and `foundation/` run from Yaaf's terminal.
 
 ## Reading anywhere & writing a lab
 - Read on GitHub web/mobile or open the repo as an Obsidian vault (`git pull` syncs it).
-- To start a lab, copy `templates/lab-README.md`. Lead with proof, include a cost receipt, and keep decisions as 2–3 sentence "Why not X?" notes.
+- To start a lab, copy `templates/lab-README.md` and follow [runbooks.md](runbooks.md). Lead with proof, include mocked `tofu test` suites, a cost receipt, inline "Why not X?" notes, and an explicit runbook with `Last drilled` status.

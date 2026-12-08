@@ -33,6 +33,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 03 (Ephemeral EKS Clusters), Lab 05 (AI Agent Sandboxing).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** enforce EKS Pod Identity, SPIFFE/SPIRE workload IDs, and scoped OAuth on the MCP tool server.
+- **Steps:** `tofu test`, `make up`, run unauthenticated/over-scoped MCP tool call tests, inspect audit trail, then `make down` (planned).
+- **Verification:** unauthorized MCP calls return `401`/`403` and audit logs link agent -> human -> policy.
+- **Rollback:** disable the MCP server route or revoke SPIRE entries; revert PR.
+- **Teardown:** `make down` on the ephemeral EKS identity stack (`$0` idle).
+
 ## Decisions
 _None yet._
 

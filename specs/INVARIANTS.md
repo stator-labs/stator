@@ -51,7 +51,7 @@ Keep `prevent_destroy` on the AWS Organization, the `Labs` account (`close_on_de
 
 ## 5. Proof-first lab completion
 
-Never mark a lab complete without real AWS proof, a measured cost receipt, inline "Why not X?" decisions (2 to 3 sentences each), and "What broke" (keeping the first failure). Emulators (AWS Emulator, kind, k3d) are inner-loop tools only.
+Never mark a lab complete without real AWS proof, mocked `tofu test` suites, a measured cost receipt, inline "Why not X?" decisions (2 to 3 sentences each), "What broke", and a drilled runbook following [docs/runbooks.md](../docs/runbooks.md) (unexecuted steps tagged `UNVERIFIED`). Emulators (AWS Emulator, kind, k3d) are inner-loop tools only.
 
 ## 6. Verify before building (anti-assumption rule)
 

@@ -31,6 +31,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** wire OTel, Prometheus/Grafana burn-rate alerts, and read-only `stator-bot` triage PRs.
+- **Steps:** `tofu test`, `make up`, inject synthetic error budget burn, verify alert -> runbook link and triage PR, then `make down` (planned).
+- **Verification:** multi-window burn-rate alert fires and `stator-bot` opens a read-only PR without write creds.
+- **Rollback:** silence test alert rule, close test PR, and run `make down`.
+- **Teardown:** `make down` on observability stack (`$0` idle).
+
 ## Decisions
 _None yet._
 

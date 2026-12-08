@@ -11,7 +11,7 @@ roles: [Platform]   # SA, Platform, Cloud, SRE, Security, AI Infra, Defense
 # Lab NN · <Name>
 
 ## Proof
-Links to real AWS runs, screenshots, outputs, and how to reproduce (`make proof`). Keep open gaps explicit until status is `done`.
+Links to real AWS runs, screenshots, mocked `tofu test` output, and how to reproduce (`make proof`). Keep open gaps explicit (`UNVERIFIED`) until status is `done`.
 
 ## Scenario
 Who asks for this, why now, and what it costs them today (keep Scenario + Requirements under 25 lines).
@@ -23,12 +23,13 @@ Who asks for this, why now, and what it costs them today (keep Scenario + Requir
 - **Security & compliance:** controls satisfied (for example CIS AWS Foundations or MITRE ATLAS).
 
 ## Constraints
-Hard limits: budget, regions, free tier, tools, or team ownership.
+- **Prerequisites:** Lab 00 (Account Foundation), plus any lab-specific dependencies.
+- Hard limits: budget, regions, free tier, tools, or team ownership.
 
 ## Design and alternatives
 Architecture diagram (if trust boundaries or data flow matter) and what was built.
 
-**Why not X?** 2–3 sentences per key choice.
+**Why not X?** 2 to 3 sentences per key choice.
 
 ## Threat model and security notes
 Main failure or abuse paths, least-privilege boundaries, and what stops blast radius.
@@ -39,10 +40,16 @@ Main failure or abuse paths, least-privilege boundaries, and what stops blast ra
 | $0.00 | $0.00 | $0.00 | `make down` (verified by the reaper) |
 
 ## Operations
-Runbook commands, alerts, dashboards, and who responds.
+- **Owner:** @yaaf-some / @cody
+- **Last drilled:** `Never` (or `YYYY-MM-DD`, status: `VERIFIED` | `PARTIAL` | `UNVERIFIED`)
+- **Purpose:** one-line operational scope.
+- **Steps:** exact deploy, check, and game-day commands.
+- **Verification:** `tofu test`, health checks, or AWS CLI read-only checks.
+- **Rollback:** exact revert steps.
+- **Teardown:** `make down` / `tofu destroy` / `make nuke` (with reaper verification).
 
 ## Rollout and rollback
-How changes ship safely and how to undo them cleanly.
+How changes ship safely via PR and `aws-apply`, and how to undo them cleanly.
 
 ## Acceptance and demo
 What a reviewer checks in 5 minutes to verify the requirements hold.
