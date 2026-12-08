@@ -33,6 +33,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 05 (AI Agent Sandboxing).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** route Bedrock traffic through an AI gateway with per-team/agent budgets and FOCUS cost exports.
+- **Steps:** `tofu test`, `make up`, send sample tagged requests, trigger a team cap, inspect FOCUS export, then `make down` (planned).
+- **Verification:** OTel GenAI traces carry team/agent tags and capped team keys reject overspend.
+- **Rollback:** disable gateway keys or revert PR; run `make down` if spend approaches `$10`.
+- **Teardown:** `make down` on gateway/telemetry resources (`$0` idle).
+
 ## Decisions
 _None yet._
 

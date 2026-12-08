@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 09 (On-Premises Repatriation).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** ship CloudNativePG backups to encrypted S3, break the DB on purpose, and measure RPO/RTO on restore.
+- **Steps:** `tofu test`, `make up`, write marker row, drop cluster, restore from S3 backup, record RPO/RTO, then `make down` (planned).
+- **Verification:** restored Postgres passes `SELECT` integrity check on marker row within RPO/RTO.
+- **Rollback:** abort drill and restore from pre-drill snapshot or destroy ephemeral test bucket.
+- **Teardown:** `make down` (empty and destroy test S3 backup bucket, `$0` idle).
+
 ## Decisions
 _None yet._
 

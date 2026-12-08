@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** run `triage-agent` inside OpenShell (local) and Nitro Sandboxes (`isolated-sandbox` on EKS) with deny-by-default egress.
+- **Steps:** `tofu test`, `make up`, execute red-team egress/credential probes, record denials, then `make down` (planned).
+- **Verification:** policy denial logs confirm blocked egress and zero leaked credentials.
+- **Rollback:** revoke agent sandbox pod/network policy immediately and run `make down`.
+- **Teardown:** `make down` / `make nuke` on EKS sandbox stack (`$0` idle).
+
 ## Decisions
 _None yet._
 

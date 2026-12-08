@@ -17,8 +17,9 @@ roles: [SA, Platform, Cloud, SRE, Security]
 - **Nightly reaper (dry run):** created in [run 44703993484](https://github.com/yaaf-some/cloud-project/actions/runs/44703993484); first OIDC dry run passed in [run 44704490487](https://github.com/yaaf-some/cloud-project/actions/runs/44704490487).
 - **Org guardrails (2026-11-20):** `foundation/` applied (`1 imported, 24 added, 1 changed, 0 destroyed`). In labs, `ec2 describe-instances` succeeded in `us-west-2` and failed with `explicit deny in a service control policy` in `eu-west-1` and on `RoleManager/Enabled=true`.
 - **Free account hardening (2026-11-27):** PR #36 merged, Yaaf approved `aws-apply`, and [run 46028414977](https://github.com/stator-labs/stator/actions/runs/46028414977) applied `11 added, 0 changed, 0 destroyed`: EBS encryption by default, snapshot, AMI and SSM document public-sharing blocks, IMDSv2 defaults (us-east-1 and us-west-2) and the account S3 public access block.
-- **Mocked OpenTofu tests (no AWS creds):** `tofu test` passes [3 Lab 00 tests](infra/tests/account-foundation.tftest.hcl) and [20 foundation tests](../../platform/infra/foundation/tests/foundation.tftest.hcl) in CI on every PR (verified via mutation breaks).
-- **Still open (keeps Lab 00 🔨):** real reaper deletion with 6-hour age check, `make nuke` (arrives with Lab 03), and kill-switch game day (`STAT-36` Step D).
+- **Mocked OpenTofu tests (no AWS creds):** `tofu test` passes [3 Lab 00 tests](infra/tests/account-foundation.tftest.hcl) and [26 foundation tests](../../platform/infra/foundation/tests/foundation.tftest.hcl) on 2026-12-08 (`VERIFIED`).
+- **Nightly reaper (2026-12-07):** `Reaper` OIDC run `47828283841` succeeded on `main` (`stator-reaper`); local `tools/reaper.py` dry-run probe passed on 2026-12-08 (`VERIFIED`, surfaced legacy `project=runway` filter).
+- **Still open (`UNVERIFIED`, keeps Lab 00 🔨):** live kill-switch game day (`runway-labs-deny-new-spend` attach/detach), `make nuke` (arrives with Lab 03), and live 6-hour age reaper deletion.
 
 ## Scenario
 Finance wants a hard spending ceiling, security wants zero static AWS keys on laptops or CI, and audit asks who changed what. Today deployments happen by hand from shared keys with no org trail, no spend stop and no clean teardown.

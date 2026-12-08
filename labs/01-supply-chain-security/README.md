@@ -36,6 +36,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** verify SHA-pinned actions, digest-pinned images, OIDC ref restrictions, and `.pth` payload blocking.
+- **Steps:** run `zizmor`, `actionlint`, mocked `tofu test` for OIDC trust conditions, and the `.pth` startup-hook probe (planned).
+- **Verification:** `Workflows: lint` passes with zero findings and `tofu test` passes offline.
+- **Rollback:** revert the workflow or dependency PR; no AWS state is created unless OIDC trust changes.
+- **Teardown:** `tofu destroy` on any OIDC policy test stack (none created yet).
+
 ## Decisions
 **Why not `actions/setup-python`?** The docs linter uses only the standard library and runs on any Python 3.9+. The `ubuntu-24.04` runner ships Python 3.12, and the runner label is pinned, so the version only moves when the label does. One fewer third-party action is one fewer thing to pin and trust.
 

@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 01 (Supply Chain Security).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** deploy `catalog-api` across Lambda, Lambda Managed Instances, and ECS/Fargate, run k6 load tests, and tear down to `$0` idle.
+- **Steps:** `tofu test`, `make up`, run k6 at 1/10/50 rps, capture billing receipt, then `make down` (planned).
+- **Verification:** k6 p95 latency report, `tofu test` pass, and `reaper.yml` shows zero lingering `lab=02` resources.
+- **Rollback:** revert PR or run `make down` if any compute target exceeds the `$15` test ceiling.
+- **Teardown:** `make down` (`tofu destroy` on all three compute stacks) verified by nightly reaper.
+
 ## Decisions
 _None yet._
 

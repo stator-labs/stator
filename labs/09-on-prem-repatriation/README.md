@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** deploy Stator locally on k3s/Talos with KubeVirt and CloudNativePG, and benchmark cloud-vs-colo TCO.
+- **Steps:** boot local k3s/Talos cluster, apply KubeVirt + CloudNativePG manifests, run RPO/RTO cutover drill, then destroy local cluster (planned).
+- **Verification:** `catalog-api` passes health checks against CloudNativePG within stated RPO/RTO.
+- **Rollback:** abort cutover and keep traffic on existing endpoint; destroy local VMs.
+- **Teardown:** `k3d cluster delete` / local VM teardown (`$0` AWS spend).
+
 ## Decisions
 _None yet._
 

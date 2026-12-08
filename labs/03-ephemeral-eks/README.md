@@ -32,6 +32,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** provision an ephemeral EKS Auto Mode cluster with Gateway API and Argo CD, then tear it down inside 6 hours (`$0` idle).
+- **Steps:** `tofu test`, `make up`, verify Gateway API routes, then `make down` or `make nuke` (planned).
+- **Verification:** Argo CD apps healthy, external port scan clean, and `tools/reaper.py` 6h-age check reports zero `lab=03` resources.
+- **Rollback:** `make down` or `make nuke` if cluster provisioning stalls or exceeds `$3/session`.
+- **Teardown:** delete load balancers first, then `make down` / `make nuke` and live 6h-age reaper sweep.
+
 ## Decisions
 _None yet._
 

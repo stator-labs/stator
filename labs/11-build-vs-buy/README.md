@@ -31,6 +31,15 @@ _Planned:_
 |---|---|---|
 | — | — | — |
 
+## Operations
+- **Prerequisites:** Lab 00 (Account Foundation), Lab 03 (Ephemeral EKS Clusters).
+- **Last drilled:** `Never` (`UNVERIFIED`)
+- **Purpose:** evaluate one self-hosted OSS SaaS replacement with pinned digests, TCO, and an upgrade runbook.
+- **Steps:** deploy pinned OSS service in ephemeral cluster, measure resource/on-call cost, test upgrade, then `make down` (planned).
+- **Verification:** service passes health check and upgrade/rollback completes without data loss.
+- **Rollback:** roll back container digest pin and restore pre-upgrade snapshot.
+- **Teardown:** `make down` on ephemeral evaluation cluster (`$0` idle).
+
 ## Decisions
 _None yet._
 
